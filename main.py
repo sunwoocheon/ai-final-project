@@ -107,6 +107,14 @@ def 찾기(남김, 검색어, 설정):
         print("최댓값: %d %s" % (최대, 단위))
     else:
         print("해당 종목의 기록이 없습니다.")
+        
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
 
 def main():
     if len(sys.argv) >= 2:
@@ -125,9 +133,16 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
-    
+
     if len(sys.argv) >= 3:
-        찾기(남김, sys.argv[2], 설정)
+        if sys.argv[2] == "--csv":
+            묶음 = 묶기(남김)
+            합계 = {k: v[0] for k, v in 묶음.items()}
+            경로 = 설정["이름"] + "_분석결과.csv"
+            내보내기(합계, 경로)
+            print("CSV 저장 완료:", 경로)
+        else:
+            찾기(남김, sys.argv[2], 설정)
 
 if __name__ == "__main__":
     main()
